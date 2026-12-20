@@ -1,6 +1,6 @@
 ---
 title: "HiQBioDiv results: Diptera"
-author: "Andris Avotins"
+author: "Vita Šakele, Dagmāra Čakstiņa, Betija Rubene, Andris Avotins"
 date: "2026"
 site: bookdown::bookdown_site
 documentclass: book
