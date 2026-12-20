@@ -1,3 +1,7 @@
 code,group,scientific_name,account_name,result_dir,sort_order
-BOMBOM,Amphibia,Bombina bombina,Bombina bombina (BOMBOM),results/BOMBOMv2b,1
-CORAUS,Reptilia,Coronella austriaca,Coronella austriaca (CORAUS),results/CORAUSv2b1_2014_cv,2
+LAPFLA,Diptera,Laphria flava,Laphria flava (LAPFLA),results/LAPFLA_v9a1,1
+LAPGIB,Diptera,Laphria gibbosa,Laphria gibbosa (LAPGIB),results/LAPGIB_v2a1,2
+LEUCIA,Diptera,Leucozona glaucia,Leucozona glaucia (LEUCIA),results/LEUCIA_cv_v4a1,3
+SERSIL,Diptera,Sericomyia silentis,Sericomyia silentis (SERSIL),results/SERSIL_v2b1,4
+TEMVES,Diptera,Temnostoma vespiforme,Temnostoma vespiforme (TEMVES),results/TEMVES_cv_v2b1,5
+VOLBOM,Diptera,Volucella bombylans,Volucella bombylans (VOLBOM),results/VOLBOM_v1b1,6
