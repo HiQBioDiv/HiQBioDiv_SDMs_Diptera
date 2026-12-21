@@ -1,6 +1,6 @@
 # HiQBioDiv_SDMs_Diptera
 
-Species distribution modelling and spatial conservation prioritisation results for molluscs in Latvia.
+Species distribution modelling and spatial conservation prioritisation results for Diptera in Latvia.
 
 Result [repozitory](https://doi.org/10.5281/zenodo.24975637)
 
