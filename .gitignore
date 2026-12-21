@@ -61,3 +61,4 @@ book/generated_figures/
 *.tiff
 # macos
 .DS_Store
+.positai
