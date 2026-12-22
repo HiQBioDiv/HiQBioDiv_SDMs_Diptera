@@ -21,7 +21,25 @@ render_expert_scores(species_result)
 
 
 
-Testējam Vitas piekļuvi
+
+
+
+
+
+
+
+
+The expert assessment indicated good ecological interpretability. The habitat suitability map also received a high score, as the predicted distribution of suitable habitats was considered broadly plausible, despite some local misclassifications and artefacts. In particular, areas along forest roads were occasionally predicted as highly suitable, whereas adjacent forest stands with apparently equally or more favourable habitat conditions were classified as unsuitable. Furthermore, some open areas of raised bogs were predicted as highly suitable, potentially reflecting their value as foraging habitats for adult flies rather than their suitability for larval development. Nevertheless, these issues were not considered sufficiently widespread to substantially compromise the overall usefulness of the map. The model received a high applicability score, indicating that the habitat suitability map is suitable for species conservation planning, provided that it is not used as the sole source of information and that the limitations in the ecological interpretation of the response functions are taken into account.
+
+Expert: Dagmāra Čakstiņa
+
+
+
+
+
+
+
+
 
 
 
@@ -43,7 +61,221 @@ render_prioritization_summary(species_result)
 
 
 
-Describe model-version changes here. R chunks may be included in this block.
+
+
+
+
+
+
+
+The following diagram describes version evolution during modelling. Background colour codes:
+
+- **white**: branch in version evolution from the initial EGV selection up until the best version;
+
+- **green**: the final version;
+
+- **grey**: other versions.
+
+All the modifications leading to the final model version are described below the diagram.
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.width='100%'}
+
+suppressPackageStartupMessages(library(tidyverse))
+suppressPackageStartupMessages(library(DiagrammeR))
+suppressPackageStartupMessages(library(DiagrammeRsvg))
+suppressPackageStartupMessages(library(rsvg))
+
+lapfla_shema = "digraph flowchart {
+  rankdir = LR
+
+  # node type: grupas
+  node [
+    fontname = Helvetica,
+    shape = rectangle,
+    style = \"rounded,filled\",
+    fontface = bold,
+    fontsize = 30,
+    fontcolor = black,
+    fillcolor = white,
+    color = black,
+    penwidth = 1.5
+  ];
+
+  {
+    node [label='LAPFLA']; sp2;
+  }
+
+  # node type: pelēkās versijas
+  node [
+    fontname = Helvetica,
+    shape = rectangle,
+    style = \"rounded,filled\",
+    fontface = bold,
+    fontsize = 30,
+    fontcolor = black,
+    fillcolor = '#CECECE',
+    color = black
+  ];
+
+  {
+    node [label='v1a1']; v1a1;
+    node [label='v2a1']; v2a1;
+    node [label='v3a1']; v3a1;
+    node [label='v4a1']; v4a1;
+    node [label='v5a1']; v5a1;
+    node [label='v6a1']; v6a1;
+    node [label='v7a1']; v7a1;
+    node [label='v8a1']; v8a1;
+  }
+
+  # node type: baltais versiju ceļš
+  node [
+    fontname = Helvetica,
+    shape = rectangle,
+    style = \"rounded,filled\",
+    fontface = bold,
+    fontsize = 30,
+    fontcolor = black,
+    fillcolor = white,
+    color = black,
+    penwidth = 1.5
+  ];
+
+  {
+    node [label='v0a1']; v0a1;
+  }
+
+  # node type: previous-best
+  node [
+    fontname = Helvetica,
+    shape = rectangle,
+    style = \"rounded,filled\",
+    fontface = bold,
+    fontsize = 30,
+    fontcolor = white,
+    fillcolor = '#407F40',
+    color = black
+  ];
+
+  {
+    node [label='v9a1']; v9a1;
+  }
+
+  # node type: pēdējā versija
+  node [
+    fontname = Helvetica,
+    shape = rectangle,
+    style = \"rounded,filled\",
+    fontface = bold,
+    fontsize = 30,
+    fontcolor = black,
+    fillcolor = '#CECECE',
+    color = black
+  ];
+
+  {
+    node [label='v10a1']; v10a1;
+  }
+
+  # specify which nodes are of the same rank
+
+  # visas v0a1 atvasinātās versijas vienā kolonnā
+  {rank = same; v1a1 v2a1 v3a1 v6a1 v7a1 v8a1 v9a1 v10a1}
+
+  # v2a1 atvasinātās versijas vienā kolonnā
+  {rank = same; v4a1 v5a1}
+
+  # pamatversija
+  sp2 -> v0a1
+
+  # versiju savienojumi
+  edge [
+    tailclip = true,
+    headclip = true,
+    color = black,
+    arrowhead = none
+  ];
+
+  v0a1 -> v1a1
+  v0a1 -> v2a1
+  v0a1 -> v3a1
+  v0a1 -> v6a1
+  v0a1 -> v7a1
+  v0a1 -> v8a1
+  v0a1 -> v9a1
+  v0a1 -> v10a1
+
+  v2a1 -> v4a1
+  v2a1 -> v5a1
+
+  # neredzams savienojums vertikālās secības noteikšanai
+  v9a1 -> v10a1 [
+    style = invis,
+    weight = 100
+  ]
+}"
+
+species_code = "LAPFLA"
+
+graph <- DiagrammeR::grViz(lapfla_shema)
+
+# Persistent output directory relative to book/
+out_dir <- file.path("figures", "version_evolution")
+
+if (!dir.exists(out_dir)) {
+  dir.create(
+    out_dir,
+    recursive = TRUE,
+    showWarnings = FALSE
+  )
+}
+
+svg_file <- file.path(
+  out_dir,
+  paste0(species_code, "_version_evolution.svg")
+)
+
+pdf_file <- file.path(
+  out_dir,
+  paste0(species_code, "_version_evolution.pdf")
+)
+
+svg_txt <- DiagrammeRsvg::export_svg(graph)
+
+writeLines(
+  svg_txt,
+  svg_file
+)
+
+rsvg::rsvg_pdf(
+  svg_file,
+  pdf_file
+)
+
+if (knitr::is_html_output()) {
+
+  knitr::include_graphics(svg_file)
+
+} else if (knitr::is_latex_output()) {
+
+  knitr::include_graphics(pdf_file)
+}
+
+```
+
+**v0a1 -> v9a1**
+
+EGV excluded:
+
+- egv_420: (General_Farmland_r1250.tif) Fractional cover of Farmland within the 1.25 km landscape
+
+
+
+
+
+
+
+
 
 
 

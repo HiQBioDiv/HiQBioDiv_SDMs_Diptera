@@ -26,6 +26,19 @@ render_expert_scores(species_result)
 
 
 
+
+The expert assessment indicated moderate ecological interpretability. Although the response functions were generally considered ecologically interpretable, a considerable proportion of predictor relationships were partly correlative or of limited practical value for species management planning. The habitat suitability map also received a moderate score, as known species occurrence areas and habitats investigated specifically for the species were generally classified correctly. However, a considerable number of prediction artefacts were identified, particularly in urban areas, water bodies, peatlands and peat extraction sites. In regions without known species records, potentially highly suitable habitats were often classified as only moderately suitable or unsuitable. Conversely, although the map generally identified regions with confirmed species occurrences as suitable, some predicted high-suitability areas appeared to represent habitats of questionable ecological suitability. The habitat suitability map should primarily be used to guide further field surveys aimed at collecting additional species presence and absence data, which could support subsequent model refinement and redevelopment, rather than being used directly for conservation prioritisation or planning.
+
+Expert: Dagmāra Čakstiņa
+
+
+
+
+
+
+
+
+
 <!-- END USER:expert_evaluation -->
 
 ```{r, echo=FALSE, results='asis', warning=FALSE, message=FALSE}
@@ -43,7 +56,174 @@ render_prioritization_summary(species_result)
 
 
 
-Describe model-version changes here. R chunks may be included in this block.
+
+
+
+
+
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.width='100%'}
+
+suppressPackageStartupMessages(library(tidyverse))
+suppressPackageStartupMessages(library(DiagrammeR))
+suppressPackageStartupMessages(library(DiagrammeRsvg))
+suppressPackageStartupMessages(library(rsvg))
+
+leucia_shema = "digraph flowchart {
+  rankdir = LR
+
+  # node type: grupas
+  node [
+    fontname = Helvetica,
+    shape = rectangle,
+    style = \"rounded,filled\",
+    fontface = bold,
+    fontsize = 30,
+    fontcolor = black,
+    fillcolor = white,
+    color = black,
+    penwidth = 1.5
+  ];
+
+  {
+    node [label='LEUCIA']; sp2;
+  }
+
+  # node type: pelēkās versijas
+  node [
+    fontname = Helvetica,
+    shape = rectangle,
+    style = \"rounded,filled\",
+    fontface = bold,
+    fontsize = 30,
+    fontcolor = black,
+    fillcolor = '#CECECE',
+    color = black
+  ];
+
+  {
+    node [label='cv_v1a1']; cv_v1a1;
+    node [label='cv_v2a1']; cv_v2a1;
+    node [label='cv_v3a1']; cv_v3a1;
+  }
+
+  # node type: baltā pamatversija
+  node [
+    fontname = Helvetica,
+    shape = rectangle,
+    style = \"rounded,filled\",
+    fontface = bold,
+    fontsize = 30,
+    fontcolor = black,
+    fillcolor = white,
+    color = black,
+    penwidth = 1.5
+  ];
+
+  {
+    node [label='cv_v0a1']; cv_v0a1;
+  }
+
+  # node type: previous-best
+  node [
+    fontname = Helvetica,
+    shape = rectangle,
+    style = \"rounded,filled\",
+    fontface = bold,
+    fontsize = 30,
+    fontcolor = white,
+    fillcolor = '#407F40',
+    color = black
+  ];
+
+  {
+    node [label='cv_v4a1']; cv_v4a1;
+  }
+
+  # specify which nodes are of the same rank
+
+  # cv_v0a1 atvasinātās versijas vienā kolonnā
+  {rank = same; cv_v1a1 cv_v2a1 cv_v3a1 cv_v4a1}
+
+  # pamatversija
+  sp2 -> cv_v0a1
+
+  # versiju savienojumi
+  edge [
+    tailclip = true,
+    headclip = true,
+    color = black,
+    arrowhead = none
+  ];
+
+  cv_v0a1 -> cv_v1a1
+  cv_v0a1 -> cv_v2a1
+  cv_v0a1 -> cv_v3a1
+  cv_v0a1 -> cv_v4a1
+
+}"
+
+species_code = "LEUCIA"
+
+graph <- DiagrammeR::grViz(leucia_shema)
+
+# Persistent output directory relative to book/
+out_dir <- file.path("figures", "version_evolution")
+
+if (!dir.exists(out_dir)) {
+  dir.create(
+    out_dir,
+    recursive = TRUE,
+    showWarnings = FALSE
+  )
+}
+
+svg_file <- file.path(
+  out_dir,
+  paste0(species_code, "_version_evolution.svg")
+)
+
+pdf_file <- file.path(
+  out_dir,
+  paste0(species_code, "_version_evolution.pdf")
+)
+
+svg_txt <- DiagrammeRsvg::export_svg(graph)
+
+writeLines(
+  svg_txt,
+  svg_file
+)
+
+rsvg::rsvg_pdf(
+  svg_file,
+  pdf_file
+)
+
+if (knitr::is_html_output()) {
+
+  knitr::include_graphics(svg_file)
+
+} else if (knitr::is_latex_output()) {
+
+  knitr::include_graphics(pdf_file)
+}
+```
+
+
+
+
+
+**cv_v0a1 -> cv_v4a1**
+
+EGV excluded:
+
+- egv_065: (Climate_CHELSAv2.1-swe_cell.tif) Snow water equivalent (kg m⁻² year⁻¹) (CHELSA v2.1) within the analysis cell (1 ha)
+
+
+
+
+
 
 
 

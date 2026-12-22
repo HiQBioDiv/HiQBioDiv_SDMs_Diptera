@@ -22,6 +22,11 @@ render_expert_scores(species_result)
 
 
 
+The expert assessment indicated moderate ecological interpretability. Most predictor-response relationships were considered reasonably interpretable, although the response function for the maximum short-term 75th percentile of the vegetation index (NDVI) within the 1 ha analysis cell remained difficult to explain ecologically. The habitat suitability map also received a moderate score. The expert noted that the model should be interpreted in the context of the bumblebee species associated with the focal species during its larval development, as the availability of these hosts may be an important determinant of its distribution. Several areas classified as highly unsuitable appeared potentially suitable based on available information, and in some cases the species had reportedly been observed at these locations, although these records had not been formally documented. Conversely, relatively few areas were identified as highly suitable despite appearing ecologically unsuitable. Overall, the assessment highlighted potential omissions of suitable habitats rather than a widespread occurrence of implausible high-suitability predictions. The model received a low applicability score, indicating that the habitat suitability map should primarily be used to guide further field surveys aimed at collecting additional species presence data.
+
+
+Expert: Dagmāra Čakstiņa
+
 
 
 
@@ -43,8 +48,155 @@ render_prioritization_summary(species_result)
 
 
 
-Describe model-version changes here. R chunks may be included in this block.
 
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.width='100%'}
+
+suppressPackageStartupMessages(library(tidyverse))
+suppressPackageStartupMessages(library(DiagrammeR))
+suppressPackageStartupMessages(library(DiagrammeRsvg))
+suppressPackageStartupMessages(library(rsvg))
+
+volbom_shema = "digraph flowchart {
+  rankdir = LR
+
+  # node type: grupas
+  node [
+    fontname = Helvetica,
+    shape = rectangle,
+    style = \"rounded,filled\",
+    fontface = bold,
+    fontsize = 30,
+    fontcolor = black,
+    fillcolor = white,
+    color = black,
+    penwidth = 1.5
+  ];
+
+  {
+    node [label='VOLBOM']; sp2;
+  }
+
+  # node type: pelēkās versijas
+  node [
+    fontname = Helvetica,
+    shape = rectangle,
+    style = \"rounded,filled\",
+    fontface = bold,
+    fontsize = 30,
+    fontcolor = black,
+    fillcolor = '#CECECE',
+    color = black
+  ];
+
+  {
+    node [label='cv_v0b1']; cv_v0b1;
+  }
+
+  # node type: baltā pamatversija
+  node [
+    fontname = Helvetica,
+    shape = rectangle,
+    style = \"rounded,filled\",
+    fontface = bold,
+    fontsize = 30,
+    fontcolor = black,
+    fillcolor = white,
+    color = black,
+    penwidth = 1.5
+  ];
+
+  {
+    node [label='v0b1']; v0b1;
+  }
+
+  # node type: previous-best
+  node [
+    fontname = Helvetica,
+    shape = rectangle,
+    style = \"rounded,filled\",
+    fontface = bold,
+    fontsize = 30,
+    fontcolor = white,
+    fillcolor = '#407F40',
+    color = black
+  ];
+
+  {
+    node [label='v1b1']; v1b1;
+  }
+
+  # specify which nodes are of the same rank
+  {rank = same; v0b1 cv_v0b1}
+
+  # pamatversijas
+  sp2 -> v0b1
+  sp2 -> cv_v0b1
+
+  # versiju savienojumi
+  edge [
+    tailclip = true,
+    headclip = true,
+    color = black,
+    arrowhead = none
+  ];
+
+  v0b1 -> v1b1
+
+}"
+
+species_code = "VOLBOM"
+
+graph <- DiagrammeR::grViz(volbom_shema)
+
+# Persistent output directory relative to book/
+out_dir <- file.path("figures", "version_evolution")
+
+if (!dir.exists(out_dir)) {
+  dir.create(
+    out_dir,
+    recursive = TRUE,
+    showWarnings = FALSE
+  )
+}
+
+svg_file <- file.path(
+  out_dir,
+  paste0(species_code, "_version_evolution.svg")
+)
+
+pdf_file <- file.path(
+  out_dir,
+  paste0(species_code, "_version_evolution.pdf")
+)
+
+svg_txt <- DiagrammeRsvg::export_svg(graph)
+
+writeLines(
+  svg_txt,
+  svg_file
+)
+
+rsvg::rsvg_pdf(
+  svg_file,
+  pdf_file
+)
+
+if (knitr::is_html_output()) {
+
+  knitr::include_graphics(svg_file)
+
+} else if (knitr::is_latex_output()) {
+
+  knitr::include_graphics(pdf_file)
+}
+
+```
+
+**v0b1 -> v1b1**
+
+EGVs excluded:
+
+- egv_043: (Climate_CHELSAv2.1-hurs-mean_cell.tif) Mean of monthly mean near-surface relative humidity (%) (CHELSA v2.1) within the analysis cell (1 ha)
 
 
 

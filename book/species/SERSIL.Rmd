@@ -23,6 +23,16 @@ render_expert_scores(species_result)
 
 
 
+The expert assessment indicated moderate ecological interpretability with several predictor-response relationships raising ecological concerns. In particular, the response functions for the fractional cover of permanent grassland within the 1-ha analysis cell and abandoned grassland within the surrounding landscape suggested that these land-cover types were generally associated with high habitat suitability, although this relationship may not reflect the species' actual habitat requirements. Similarly, the influence of forests without inventory data was difficult to interpret, as such forests may also contain suitable habitats for the species. The habitat suitability map received a moderate score, as known species occurrence areas and habitats investigated specifically for the species were generally classified correctly, but notable classification artefacts were identified. Some areas classified as unsuitable appeared potentially highly suitable based on forest stand information, orthophotos and known but unregistered species observations. Conversely, some areas predicted as highly suitable appeared ecologically unsuitable, including very dry, open dune forests along the coast and paved industrial or commercial sites. These contrasting misclassifications indicate that both false-negative and false-positive predictions occur and may substantially affect the interpretation of the model outputs. Consequently, the model received a moderate applicability score, indicating that the habitat suitability map is generally useful but that the presence of clearly implausible high- and low-suitability predictions may compromise the interpretation and reliability of single-species conservation prioritisation results.
+
+
+
+Expert: Dagmāra Čakstiņa
+
+
+
+
+
 
 
 
@@ -43,7 +53,187 @@ render_prioritization_summary(species_result)
 
 
 
-Describe model-version changes here. R chunks may be included in this block.
+
+``` {r, echo=FALSE, message=FALSE, warning=FALSE, out.width='100%'}
+
+suppressPackageStartupMessages(library(tidyverse))
+suppressPackageStartupMessages(library(DiagrammeR))
+suppressPackageStartupMessages(library(DiagrammeRsvg))
+suppressPackageStartupMessages(library(rsvg))
+
+sersil_shema = "digraph flowchart {
+  rankdir = LR
+
+  # node type: grupas
+  node [
+    fontname = Helvetica,
+    shape = rectangle,
+    style = \"rounded,filled\",
+    fontface = bold,
+    fontsize = 30,
+    fontcolor = black,
+    fillcolor = white,
+    color = black,
+    penwidth = 1.5
+  ];
+
+  {
+    node [label='SERSIL']; sp2;
+  }
+
+  # node type: baltās versijas
+  node [
+    fontname = Helvetica,
+    shape = rectangle,
+    style = \"rounded,filled\",
+    fontface = bold,
+    fontsize = 30,
+    fontcolor = black,
+    fillcolor = white,
+    color = black,
+    penwidth = 1.5
+  ];
+
+  {
+    node [label='v0b1']; v0b1;
+    node [label='v1b1']; v1b1;
+  }
+
+  # node type: previous-best
+  node [
+    fontname = Helvetica,
+    shape = rectangle,
+    style = \"rounded,filled\",
+    fontface = bold,
+    fontsize = 30,
+    fontcolor = white,
+    fillcolor = '#407F40',
+    color = black
+  ];
+
+  {
+    node [label='v2b1']; v2b1;
+  }
+
+  # pamatversija un secība
+  sp2 -> v0b1
+
+  # versiju savienojumi
+  edge [
+    tailclip = true,
+    headclip = true,
+    color = black,
+    arrowhead = none
+  ];
+
+  v0b1 -> v1b1
+  v1b1 -> v2b1
+
+}"
+
+species_code = "SERSIL"
+
+graph <- DiagrammeR::grViz(sersil_shema)
+
+# Persistent output directory relative to book/
+out_dir <- file.path("figures", "version_evolution")
+
+if (!dir.exists(out_dir)) {
+  dir.create(
+    out_dir,
+    recursive = TRUE,
+    showWarnings = FALSE
+  )
+}
+
+svg_file <- file.path(
+  out_dir,
+  paste0(species_code, "_version_evolution.svg")
+)
+
+pdf_file <- file.path(
+  out_dir,
+  paste0(species_code, "_version_evolution.pdf")
+)
+
+svg_txt <- DiagrammeRsvg::export_svg(graph)
+
+writeLines(
+  svg_txt,
+  svg_file
+)
+
+rsvg::rsvg_pdf(
+  svg_file,
+  pdf_file
+)
+
+if (knitr::is_html_output()) {
+
+  knitr::include_graphics(svg_file)
+
+} else if (knitr::is_latex_output()) {
+
+  knitr::include_graphics(pdf_file)
+}
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+**v0b1 -> v1b1**
+
+EGVs excluded:
+
+- egv_056: (Climate_CHELSAv2.1-rsds-mean_cell.tif) Mean of monthly mean surface downwelling shortwave flux in air (MJ m⁻² d⁻¹) (CHELSA v2.1) within the analysis cell (1 ha)
+
+- egv_064: (Climate_CHELSAv2.1-swb_cell.tif) Site water balance (kg m⁻² year⁻¹) (CHELSA v2.1) within the analysis cell (1 ha)
+
+- egv_523: (SoilTexture_Silt_r1250.tif) Fractional cover of Silt Soils within the 1.25 km landscape
+
+- egv_529: (Terrain_DiS-area_cell.tif) Fractional cover of Terrain Sinks within the analysis cell (1 ha)
+
+
+**v1b1 -> v2b1**
+
+EGVs excluded:
+
+- egv_061: (Climate_CHELSAv2.1-sfcWind-mean_cell.tif) Mean of monthly mean near-surface wind speed (m s⁻¹) (CHELSA v2.1) within the analysis cell (1 ha)
+
+- egv_506: (SoilTexture_Clay_cell.tif) Fractional cover of Clay Soils within the analysis cell (1 ha)
+
+- egv_507: (SoilTexture_Clay_r500.tif) Fractional cover of Clay Soils within the 0.5 km landscape
+
+- egv_508: (SoilTexture_Clay_r1250.tif) Fractional cover of Clay Soils within the 1.25 km landscape
+
+- egv_511: (SoilTexture_Organic_cell.tif) Fractional cover of Organic Soils within the analysis cell (1 ha)
+
+- egv_512: (SoilTexture_Organic_r500.tif) Fractional cover of Organic Soils within the 0.5 km landscape
+
+- egv_513: (SoilTexture_Organic_r1250.tif) Fractional cover of Organic Soils within the 1.25 km landscape
+
+
+
 
 
 

@@ -22,6 +22,10 @@ render_expert_scores(species_result)
 
 
 
+The expert assessment indicated moderate ecological interpretability. The response functions for mean precipitation during the wettest quarter and mean maximum temperature of the warmest month remained difficult to interpret ecologically. The relationships with the remaining predictors were generally considered more readily interpretable, taking into account that the model was based on a very limited number of occurrence records. The habitat suitability map also received a moderate score. Although known species occurrence areas and most habitats investigated specifically for the species were generally classified as suitable, notable classification artefacts persisted. Some areas classified as completely unsuitable appeared potentially highly suitable based on forest stand information and orthophotos. Conversely, although the predicted high-suitability areas generally corresponded reasonably well with expected suitable habitats, some clearly unsuitable areas, particularly open agricultural land, were also predicted as highly suitable. These contrasting misclassifications indicate that both false-negative and false-positive predictions remain a concern. Consequently, the model received a moderate applicability score, indicating that the habitat suitability map is generally useful, but the presence of clearly implausible high- and low-suitability predictions may compromise the interpretation and reliability of single-species conservation prioritisation results.
+
+Expert: Dagmāra Čakstiņa
+
 
 
 
@@ -43,7 +47,153 @@ render_prioritization_summary(species_result)
 
 
 
-Describe model-version changes here. R chunks may be included in this block.
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.width='100%'}
+
+suppressPackageStartupMessages(library(tidyverse))
+suppressPackageStartupMessages(library(DiagrammeR))
+suppressPackageStartupMessages(library(DiagrammeRsvg))
+suppressPackageStartupMessages(library(rsvg))
+
+temves_shema = "digraph flowchart {
+  rankdir = LR
+
+  # node type: grupas
+  node [
+    fontname = Helvetica,
+    shape = rectangle,
+    style = \"rounded,filled\",
+    fontface = bold,
+    fontsize = 30,
+    fontcolor = black,
+    fillcolor = white,
+    color = black,
+    penwidth = 1.5
+  ];
+
+  {
+    node [label='TEMVES']; sp2;
+  }
+
+  # node type: pelēkās versijas
+  node [
+    fontname = Helvetica,
+    shape = rectangle,
+    style = \"rounded,filled\",
+    fontface = bold,
+    fontsize = 30,
+    fontcolor = black,
+    fillcolor = '#CECECE',
+    color = black
+  ];
+
+  {
+    node [label='cv_v1b1']; cv_v1b1;
+  }
+
+  # node type: baltā pamatversija
+  node [
+    fontname = Helvetica,
+    shape = rectangle,
+    style = \"rounded,filled\",
+    fontface = bold,
+    fontsize = 30,
+    fontcolor = black,
+    fillcolor = white,
+    color = black,
+    penwidth = 1.5
+  ];
+
+  {
+    node [label='cv_v0b1']; cv_v0b1;
+  }
+
+  # node type: previous-best
+  node [
+    fontname = Helvetica,
+    shape = rectangle,
+    style = \"rounded,filled\",
+    fontface = bold,
+    fontsize = 30,
+    fontcolor = white,
+    fillcolor = '#407F40',
+    color = black
+  ];
+
+  {
+    node [label='cv_v2b1']; cv_v2b1;
+  }
+
+  # specify which nodes are of the same rank
+  {rank = same; cv_v1b1 cv_v2b1}
+
+  # pamatversija
+  sp2 -> cv_v0b1
+
+  # versiju savienojumi
+  edge [
+    tailclip = true,
+    headclip = true,
+    color = black,
+    arrowhead = none
+  ];
+
+  cv_v0b1 -> cv_v1b1
+  cv_v0b1 -> cv_v2b1
+
+}"
+
+species_code = "TEMVES"
+
+graph <- DiagrammeR::grViz(temves_shema)
+
+out_dir <- file.path("figures", "version_evolution")
+
+if (!dir.exists(out_dir)) {
+  dir.create(
+    out_dir,
+    recursive = TRUE,
+    showWarnings = FALSE
+  )
+}
+
+svg_file <- file.path(
+  out_dir,
+  paste0(species_code, "_version_evolution.svg")
+)
+
+pdf_file <- file.path(
+  out_dir,
+  paste0(species_code, "_version_evolution.pdf")
+)
+
+svg_txt <- DiagrammeRsvg::export_svg(graph)
+
+writeLines(svg_txt, svg_file)
+
+rsvg::rsvg_pdf(svg_file, pdf_file)
+
+if (knitr::is_html_output()) {
+  knitr::include_graphics(svg_file)
+} else if (knitr::is_latex_output()) {
+  knitr::include_graphics(pdf_file)
+}
+```
+
+
+**cv_v0b1 -> cv_v2b1**
+
+EGVs excluded:
+
+- egv_504: (SoilChemistry_ESDAC-P_cell.tif) Average value of Topsoil Phosphorous Content (ESDAC v2.0) within the analysis cell (1 ha)
+
+- egv_529: (Terrain_DiS-area_cell.tif) Fractional cover of Terrain Sinks within the analysis cell (1 ha)
+
+- egv_530; (Terrain_DiS-area_r500.tif) Fractional cover of Terrain Sinks within the 0.5 km landscape
+
+- egv_531: (Terrain_DiS-area_r1250.tif) Fractional cover of Terrain Sinks within the 1.25 km landscape
+
+- egv_065: (Climate_CHELSAv2.1-swe_cell.tif) Snow water equivalent (kg m⁻² year⁻¹) (CHELSA v2.1) within the analysis cell (1 ha)
 
 
 

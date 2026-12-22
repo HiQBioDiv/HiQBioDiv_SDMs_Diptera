@@ -24,7 +24,7 @@ Third, the dataset was supplemented with unpublished observations contributed by
 
 The resulting modelling dataset is published as part of the HiQBioDiv species data repository [@StarkaEtAl2026PresenceArticle; @StarkaEtAl2026SpeciesDataset]. The repository contains expert filtered occurrence records together with information on data source, reliability, positioning reliability, LULC change annotations, and species-specific environmental variable selection. For most taxonomic groups, the occurrence data cover 2016-2024; the published repository also includes a small number of taxa for which a wider temporal window was required because of limited data availability.
 
-Before modelling, species records were further filtered according to the standardised SDM workflow[@StarkaEtAl2026PresenceArticle]. This included spatial reliability screening, restriction to the terrestrial territory of Latvia, spatial thinning to a maximum of one occurrence per analysis cell, and, where applicable, filtering according to accumulated LULC change since the year of observation.
+Before modelling, species records were further filtered according to the standardised SDM workflow [@StarkaEtAl2026PresenceArticle]. This included spatial reliability screening, restriction to the terrestrial territory of Latvia, spatial thinning to a maximum of one occurrence per analysis cell, and, where applicable, filtering according to accumulated LULC change since the year of observation.
 
 ## Ecogeographical variables {#egvs}
 
@@ -42,23 +42,21 @@ The exact predictors retained for each final model are reported in the correspon
 
 This chapter describes the standardised workflow used to prepare occurrence data, correct sampling bias, tune and evaluate SDMs, generate habitat suitability products, and assess model plausibility and applicability.
 
-1.  **Occurrence data filtering.** Species occurrence records were screened before modelling. Only reliable records from 2016-2024 were retained, records had to fall within the terrestrial territory of Latvia, and no more than one occurrence was retained per 1 ha analysis grid cell. In some rare species with limited number of occurences also observations from 2025 were used.
+1.  **Occurrence data filtering.** Species occurrence records were screened before modelling. Only reliable records from 2016-2024 were retained, records had to fall within the terrestrial territory of Latvia, and no more than one occurrence was retained per 1 ha analysis grid cell. In some rare species with limited number of occurrences also observations from 2025 were used.
 
     Where LULC change filtering was enabled, cumulative LULC change between the year of observation and 2024 was evaluated both within the 1 ha analysis cell and, where applicable, within a home-range-radius neighbourhood.
 
-2.  **Sampling-effort bias correction.** Sampling-effort bias was addressed with a modified target group approach. target group background correction is commonly used to reduce the effect of geographically biased occurrence sampling in presence-background models [@Phillips2009Bias; @Fourcade2014Bias]. Our modification additionally weighted target group information accordingly **modificējam atbilstoši sugu grupai!**:
+2.  **Sampling-effort bias correction.** Sampling-effort bias was addressed with a modified target group approach. target group background correction is commonly used to reduce the effect of geographically biased occurrence sampling in presence-background models [@Phillips2009Bias; @Fourcade2014Bias]. Our modification additionally weighted target group information accordingly:
 
     a.  Seasonal overlap in recording activity between the focal species and each target group species was quantified using `phenology_overlap_weights()`.
 
-    b.  Overlap between focal species observation activity and grassland habitat inventory dates was quantified using `doy_kde_weights()`.
-
-    c.  After applying target group-specific temporal weights, group-specific sampling-density surfaces (effort-bias layer) were generated using `kde_surface()` with bandwidth respective to species home range. These functions are implemented in the R package **sdmhelpers** [@Avotins2026sdmhelpers].
+    b.  After applying target group-specific temporal weights, group-specific sampling-density surfaces (effort-bias layer) were generated using `kde_surface()` with bandwidth respective to species home range. These functions are implemented in the R package **sdmhelpers** [@Avotins2026sdmhelpers].
 
 3.  **Background sampling.** Background locations were sampled from the effort-bias raster, which was treated as a spatial probability surface. To avoid near-zero sampling probabilities, raster values below 10% (selected arbitrarily) of the layer-wide arithmetic mean were raised to that minimum. We then drew 40,000 weighted background locations with the R package **terra**. Environmental combinations occurring at presence locations but absent from the sampled background were subsequently added to the background data so that the calibration data represented the environmental conditions occupied by the species.
 
 4.  **Initial multicollinearity screening.** Predictor collinearity was screened stepwise using variance inflation factors (VIF). Predictors were retained when VIF did not exceed 10, using a random sample of 10,000 locations with the R package **usdm**. VIF-based screening is a pragmatic way to limit unstable inference caused by strongly correlated predictors, although ecological interpretation and model purpose remain important when choosing among correlated variables [@Dormann2013Collinearity].
 
-5.  **Spatial autocorrelation assessment.** The spatial structure of the predictor data was examined to determine an appropriate scale for spatially independent model evaluation. Using only predictors retained after VIF screening, the median spatial autocorrelation range was estimated from 30,000 randomly selected locations with **blockCV** [@Valavi2019blockCV]. **This step was performed only when a sufficient number of presence locations was available.** In general, we fitted and evaluated models with both `TrainVal` and `TrainValTest` if at least 30 presence locations were available, and only `TrainValTest` with more than 50 presence locations after filtering. In cases with less than 30 occurences we used only `TrainVal` approach. 
+5.  **Spatial autocorrelation assessment.** The spatial structure of the predictor data was examined to determine an appropriate scale for spatially independent model evaluation. Using only predictors retained after VIF screening, the median spatial autocorrelation range was estimated from 30,000 randomly selected locations with **blockCV** [@Valavi2019blockCV]. **This step was performed only when a sufficient number of presence locations was available.** In general, we fitted and evaluated models with both `TrainVal` and `TrainValTest` if at least 30 presence locations were available, and only `TrainValTest` with more than 50 presence locations after filtering. In cases with less than 30 occurrences we used only `TrainVal` approach. 
 
 6.  **Spatial data partitioning.** Spatially independent occurrence and background subsets were generated from the spatial blocks defined in step 5. Presence and background locations were assigned jointly using `select_joint_folds()` from **sdmhelpers**, so that both data types followed the same spatial partitioning scheme. **This step was performed only when a sufficient number of presence locations was available.**
 
@@ -88,11 +86,7 @@ This chapter describes the standardised workflow used to prepare occurrence data
 
     b.  with 10,000 randomly selected background locations, to reduce the risk that variable removal decisions were driven by the very large background sample.
 
-9.  **Permutation-based model simplification.** A further simplification step used permutation importance from nine permutations. Predictors with permutation importance below 1% (or species-specifically - 5%) were considered for removal when their exclusion did not reduce TSS. The procedure was implemented in **SDMtune** [@Vignali2020SDMtune]. Permutation importance thresholds (**šo dzēšam, ja tie netika mainīti vai atbilstoši modificējam**):
-
-    a.  1% were used for all the *Reptilia* species.
-
-    b.  Comparison of 1% and 5% was used for all the *Amphibia* species.
+9.  **Permutation-based model simplification.** A further simplification step used permutation importance from nine permutations. Predictors with permutation importance below 1% were considered for removal when their exclusion did not reduce TSS. The procedure was implemented in **SDMtune** [@Vignali2020SDMtune].
 
 10. **Predictor importance and marginal responses.** The resulting semi-final cross-validated model was used to characterize predictor effects and importance.
 
